@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AiSOC Alert Fusion & Agent Triage Rules Configurator</title>
+  <meta name="description" content="Generate rule configurations, MITRE ATT&CK mapping schemas, and LLM-agent triage rules for beenuar/AiSOC ecosystem.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>AiSOC Rules & Triage Configurator</h1>
+    <p>Targeting <a href="https://github.com/beenuar/AiSOC" target="_blank" rel="noopener">beenuar/AiSOC</a> ecosystem. Build alert fusion filters, MITRE ATT&CK mappings, and agent triage pipelines.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>1. Alert Source & Fusion Configuration</h2>
+      <div class="form-group">
+        <label for="sourceName">Alert Source Name:</label>
+        <input type="text" id="sourceName" value="suricata-ids-main" class="input">
+      </div>
+      <div class="form-group">
+        <label for="severityThreshold">Severity Threshold:</label>
+        <select id="severityThreshold" class="input">
+          <option value="high">High / Critical Only</option>
+          <option value="medium" selected>Medium & Above</option>
+          <option value="all">All Severity Levels</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="dedupWindow">Deduplication Window (seconds):</label>
+        <input type="number" id="dedupWindow" value="300" class="input">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. MITRE ATT&CK Mapping & Agent Triage</h2>
+      <div class="form-group">
+        <label for="tactics">ATT&CK Tactics:</label>
+        <input type="text" id="tactics" value="TA0001: Initial Access, TA0003: Persistence" class="input">
+      </div>
+      <div class="form-group">
+        <label for="agentRole">Target Agent Triage Persona:</label>
+        <select id="agentRole" class="input">
+          <option value="soc-analyst-tier1">SOC Analyst Tier 1 (Fast Triaging)</option>
+          <option value="forensics-investigator">Forensic Deep Investigator</option>
+          <option value="incident-responder">Automated Incident Responder</option>
+        </select>
+      </div>
+      <button id="generateBtn" class="btn">Generate AiSOC Config JSON</button>
+    </section>
+
+    <section class="card">
+      <h2>Generated Configuration</h2>
+      <pre><code id="outputConfig">Click "Generate AiSOC Config JSON" to build your policy schema...</code></pre>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('generateBtn').addEventListener('click', function() {
+      const sourceName = document.getElementById('sourceName').value.trim() || 'suricata-ids-main';
+      const severity = document.getElementById('severityThreshold').value;
+      const dedupWindow = parseInt(document.getElementById('dedupWindow').value, 10) || 300;
+      const tactics = document.getElementById('tactics').value.split(',').map(t => t.trim());
+      const agentRole = document.getElementById('agentRole').value;
+
+      const config = {
+        $schema: "https://aisoc.dev/schemas/v1/fusion-triage.json",
+        version: "1.0.0",
+        fusion_policy: {
+          source: sourceName,
+          min_severity: severity,
+          deduplication_window_sec: dedupWindow
+        },
+        mitre_attack: {
+          mapped_tactics: tactics
+        },
+        agent_triage: {
+          role: agentRole,
+          auto_enrichment: true,
+          max_tokens_per_triage: 4096,
+          action_rules: [
+            {
+              condition: "severity == 'CRITICAL' && confidence > 0.85",
+              action: "isolate_host_and_notify_soc"
+            }
+          ]
+        }
+      };
+
+      document.getElementById('outputConfig').textContent = JSON.stringify(config, null, 2);
+    });
+  </script>
+</body>
+</html>
