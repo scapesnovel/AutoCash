@@ -1,0 +1,4 @@
+<!DOCTYPE html><html><head><title>Reloc iOS Location Simulator Configurator</title><meta name='viewport' content='width=device-width, initial-scale=1'><style>body{font-family:sans-serif;padding:20px;line-height:1.6;}textarea{width:100%;height:100px;}</style></head><body><h1>Reloc iOS Location Simulator Configurator</h1><p>Generate NMEA coordinate strings and iAP2 handshake manifests for the Reloc ecosystem.</p><label>Target NMEA Coordinates (Lat, Lon):</label><textarea id='coords'>37.7749, -122.4194</textarea><button onclick='generate()'>Generate Config</button><pre id='output'></pre><script>function generate(){const coords=document.getElementById('coords').value;document.getElementById('output').innerText=`# Reloc Config Manifest
+NMEA_STRING: $GPGGA,123519,${coords},1,08,0.9,545.4,M,46.9,M,,*47
+HANDSHAKE: iAP2_v3_NMEA_STREAM_ENABLED
+DEV_ID: RELOC_IOS_SIM_001`;}</script></body></html>
