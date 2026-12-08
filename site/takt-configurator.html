@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takt Coding Agent Job Scheduler Configurator</title>
+    <meta name="description" content="Generate, validate, and customize configuration manifests and job schedules for crmne/takt coding agent scheduler.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Takt Agent Job Scheduler Configurator</h1>
+            <p class="subtitle">Targeting crmne/takt — Multi-machine Coding Agent Job Scheduler & Task Queue Configurator</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Scheduler Settings</h2>
+            <div class="form-group">
+                <label for="nodeName">Cluster Node Name:</label>
+                <input type="text" id="nodeName" value="primary-workstation-01" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="agentDriver">Agent Driver:</label>
+                <select id="agentDriver" class="form-control">
+                    <option value="claude-code">Claude Code CLI</option>
+                    <option value="open-interpreter">Open Interpreter</option>
+                    <option value="aider">Aider CLI</option>
+                    <option value="custom-script">Custom Shell Executable</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="maxConcurrent">Max Concurrent Jobs:</label>
+                <input type="number" id="maxConcurrent" value="4" min="1" max="32" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="pollInterval">Poll Interval (seconds):</label>
+                <input type="number" id="pollInterval" value="10" min="1" max="300" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="sandboxMode">Execution Isolation:</label>
+                <select id="sandboxMode" class="form-control">
+                    <option value="docker-container">Docker Container Isolation</option>
+                    <option value="bubblewrap">Bubblewrap (Linux Unprivileged)</option>
+                    <option value="host-direct">Host Direct (Trusted local network)</option>
+                </select>
+            </div>
+            <button id="generateBtn" class="btn btn-primary">Generate Takt Config</button>
+        </section>
+
+        <section class="card">
+            <h2>Generated Takt Config (JSON / TOML)</h2>
+            <pre><code id="outputConfig">Click 'Generate Takt Config' to generate manifest.</code></pre>
+            <button id="copyBtn" class="btn btn-secondary">Copy Config</button>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Kairo AI Labs — Autonomous Developer Tooling Fleet</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            const nodeName = document.getElementById('nodeName').value || 'workstation-01';
+            const agentDriver = document.getElementById('agentDriver').value;
+            const maxConcurrent = parseInt(document.getElementById('maxConcurrent').value, 10) || 4;
+            const pollInterval = parseInt(document.getElementById('pollInterval').value, 10) || 10;
+            const sandboxMode = document.getElementById('sandboxMode').value;
+
+            const config = {
+                takt_version: "0.4.0",
+                node: {
+                    name: nodeName,
+                    agent_driver: agentDriver,
+                    max_concurrent_tasks: maxConcurrent,
+                    poll_interval_sec: pollInterval
+                },
+                isolation: {
+                    mode: sandboxMode,
+                    timeout_seconds: 3600,
+                    mount_cwd: true
+                },
+                queues: [
+                    { name: "high-priority", concurrency: Math.ceil(maxConcurrent / 2) },
+                    { name: "background-refactor", concurrency: Math.floor(maxConcurrent / 2) }
+                ],
+                logging: {
+                    level: "info",
+                    format: "json",
+                    dest: "/var/log/takt/agent-scheduler.log"
+                }
+            };
+
+            document.getElementById('outputConfig').innerText = JSON.stringify(config, null, 2);
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const text = document.getElementById('outputConfig').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Config copied to clipboard!');
+            }).catch(err => {
+                alert('Failed to copy text: ' + err);
+            });
+        });
+    </script>
+</body>
+</html>
