@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Qwen-SVG Prompt Schema & Vector Export Configurator</title>
+    <meta name="description" content="Generate optimized SVG generation prompts and export configuration manifests for the Qwen-SVG engine.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Qwen-SVG Configurator</h1>
+    <p>Generate your Qwen-SVG prompt schema and export manifest.</p>
+    <textarea id="prompt" placeholder="Describe the vector graphic..."></textarea>
+    <button onclick="generate()">Generate Config</button>
+    <pre id="output"></pre>
+    <script>
+        function generate() {
+            const p = document.getElementById('prompt').value;
+            document.getElementById('output').textContent = JSON.stringify({
+                prompt: p,
+                format: 'svg',
+                export_settings: { optimization: 'high', path_simplify: true },
+                timestamp: new Date().toISOString()
+            }, null, 2);
+        }
+    </script>
+</body>
+</html>
