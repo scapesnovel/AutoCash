@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rattle Rust-Agent Manifest Configurator</title>
+    <meta name="description" content="Generate schema-compliant manifests and configuration presets for the Anthropics Rattle Rust-agent ecosystem.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Rattle Rust-Agent Manifest Configurator</h1>
+    <p>Configure agent manifests, engine settings, and environment variables for your Rattle-based projects.</p>
+    <form id="configForm">
+        <label>Agent Name: <input type="text" id="agentName" placeholder="my-rattle-agent"></label>
+        <label>Engine Threads: <input type="number" id="threads" value="4"></label>
+        <label>Context Limit (Tokens): <input type="number" id="ctxLimit" value="8192"></label>
+        <button type="button" onclick="generateConfig()">Generate Manifest</button>
+    </form>
+    <pre id="output"></pre>
+    <script>
+        function generateConfig() {
+            const config = {
+                name: document.getElementById('agentName').value,
+                engine: { threads: parseInt(document.getElementById('threads').value) },
+                limits: { context: parseInt(document.getElementById('ctxLimit').value) }
+            };
+            document.getElementById('output').textContent = JSON.stringify(config, null, 2);
+        }
+    </script>
+</body>
+</html>
