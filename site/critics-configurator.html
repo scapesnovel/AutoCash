@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; frame-ancestors 'none';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Critics Persona & AI Audit Configurator | L32 Web Tools</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .container { max-width: 900px; margin: 0 auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    h1 { font-size: 1.8rem; color: #38bdf8; margin-top: 0; }
+    p { color: #94a3b8; line-height: 1.5; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; color: #e2e8f0; }
+    input[type="text"], select, textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; box-sizing: border-box; font-size: 0.95rem; }
+    textarea { height: 100px; resize: vertical; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    button { background: #0284c7; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 1rem; cursor: pointer; font-weight: 600; font-family: inherit; }
+    button:hover { background: #0369a1; }
+    pre { background: #0f172a; padding: 15px; border-radius: 6px; overflow-x: auto; color: #38bdf8; border: 1px solid #334155; }
+    .header-link { display: inline-block; margin-bottom: 15px; color: #38bdf8; text-decoration: none; font-weight: 500; }
+    .header-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="header-link">&larr; Back to Tools Index</a>
+    <h1>Critics Persona & AI Audit Configurator</h1>
+    <p>Targeting <a href="https://github.com/IvanGoranov02/critics" target="_blank" style="color: #38bdf8;">IvanGoranov02/critics</a>. Generate customized customer persona profiles, patience threshold rules, and evaluation test suites for automated product roasting & UX audits.</p>
+    
+    <div class="grid">
+      <div class="form-group">
+        <label for="appName">Product / App Name</label>
+        <input type="text" id="appName" value="MySaaS AI Agent">
+      </div>
+      <div class="form-group">
+        <label for="targetAudience">Target Audience Persona</label>
+        <select id="targetAudience">
+          <option value="impatient-developer">Impatient Senior Developer (Zero BS)</option>
+          <option value="busy-executive">C-Suite Executive (Needs quick ROI)</option>
+          <option value="non-tech-user">Non-Technical Customer (Confused easily)</option>
+          <option value="skeptical-investor">Skeptical VC / Angel Investor</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="form-group">
+        <label for="patienceLevel">Patience Level (Turns before abandon)</label>
+        <input type="text" id="patienceLevel" value="3">
+      </div>
+      <div class="form-group">
+        <label for="modelProvider">LLM Engine</label>
+        <select id="modelProvider">
+          <option value="gpt-4o">GPT-4o</option>
+          <option value="claude-3-5-sonnet">Claude 3.5 Sonnet</option>
+          <option value="ollama-llama3">Ollama / Llama 3 (Local)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="onboardingFlow">User Journey / Landing Page Copy to Audit</label>
+      <textarea id="onboardingFlow">Sign up in 3 easy steps! Connect your database, configure 15 webhooks, and start building AI workflows in minutes.</textarea>
+    </div>
+
+    <button onclick="generateConfig()">Generate Critics Audit Schema</button>
+
+    <div style="margin-top: 25px;">
+      <h3>Generated JSON Configuration</h3>
+      <pre id="outputConfig">Click 'Generate Critics Audit Schema' above...</pre>
+    </div>
+  </div>
+
+  <script>
+    function generateConfig() {
+      const appName = document.getElementById('appName').value;
+      const audience = document.getElementById('targetAudience').value;
+      const patience = document.getElementById('patienceLevel').value;
+      const model = document.getElementById('modelProvider').value;
+      const onboarding = document.getElementById('onboardingFlow').value;
+
+      const config = {
+        critics_version: "1.0.0",
+        target_product: appName,
+        evaluator_persona: {
+          type: audience,
+          patience_turns: parseInt(patience) || 3,
+          llm_model: model,
+          traits: audience === "impatient-developer" ? ["harsh", "demands-code-examples", "hates-marketing-jargon"] : ["results-driven", "easily-frustrated"]
+        },
+        test_scenario: {
+          landing_page_summary: onboarding,
+          expected_outcome: "User successfully completes onboarding without drop-off",
+          failure_triggers: [
+            "Too many configuration steps",
+            "Vague pricing terms",
+            "Lack of clear value proposition within 2 turns"
+          ]
+        },
+        metrics_tracked: ["friction_score", "abandonment_probability", "clarity_rating"]
+      };
+
+      document.getElementById('outputConfig').textContent = JSON.stringify(config, null, 2);
+    }
+  </script>
+</body>
+</html>
