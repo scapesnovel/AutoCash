@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <title>Pudding Design Specification & Z3 Verification Configurator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f59e0b;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: #334155;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    p {
+      color: var(--text-dim);
+      margin-top: 0;
+    }
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    pre {
+      background: var(--bg);
+      padding: 1rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Pudding Specification & Z3 Configurator</h1>
+    <p>Generate formal specification manifests, Z3 solver options, and verification target parameters for KellerAI/pudding.</p>
+    
+    <div class="card">
+      <div class="form-group">
+        <label for="moduleName">Specification Module Name</label>
+        <input type="text" id="moduleName" value="SystemSafetySpec">
+      </div>
+      <div class="form-group">
+        <label for="solverTimeout">Z3 Solver Timeout (ms)</label>
+        <input type="number" id="solverTimeout" value="5000">
+      </div>
+      <div class="form-group">
+        <label for="logic">SMT Logic Engine</label>
+        <select id="logic">
+          <option value="QF_LRA">QF_LRA (Linear Real Arithmetic)</option>
+          <option value="QF_NIA">QF_NIA (Nonlinear Integer Arithmetic)</option>
+          <option value="ALL">ALL (General Auto-detect)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="assertions">Design Invariants & Assertions (one per line)</label>
+        <textarea id="assertions" rows="4">assert invariant_memory_bounds()
+assert guarantee_thread_isolation()
+assert non_blocking_state_transition()</textarea>
+      </div>
+      <button onclick="generateConfig()">Generate Pudding Spec</button>
+    </div>
+
+    <div class="card">
+      <h3>Generated Specification Schema (pudding.toml)</h3>
+      <pre id="output">Click 'Generate Pudding Spec' above.</pre>
+    </div>
+  </div>
+
+  <script>
+    function generateConfig() {
+      const name = document.getElementById('moduleName').value;
+      const timeout = document.getElementById('solverTimeout').value;
+      const logic = document.getElementById('logic').value;
+      const assertions = document.getElementById('assertions').value.split('\n').filter(a => a.trim() !== '');
+
+      const config = {
+        pudding_version: "0.1.0",
+        module: name,
+        solver: {
+          backend: "z3",
+          timeout_ms: parseInt(timeout),
+          logic: logic,
+          auto_dump_smt2: false
+        },
+        requirements: assertions.map((a, i) => ({
+          id: `REQ-${i + 1}`,
+          statement: a.trim()
+        }))
+      };
+
+      document.getElementById('output').innerText = JSON.stringify(config, null, 2);
+    }
+  </script>
+</body>
+</html>
